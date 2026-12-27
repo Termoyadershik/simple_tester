@@ -1,5 +1,6 @@
 """FastAPI-приложение: раздача фронтенда и API оценки объёма / генерации теста."""
 
+import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,6 +15,11 @@ import config
 from llm import LLMError, generate_quiz
 from pdf_utils import PdfError, extract_pdf_text, normalize_text
 from tokens import estimate_usage
+
+# Логи уровня INFO/WARNING наших модулей выводятся в терминал сервера
+logging.basicConfig(level=logging.INFO, format="%(levelname)s [%(name)s] %(message)s")
+logging.getLogger().setLevel(logging.INFO)
+logging.getLogger("urllib3").setLevel(logging.WARNING)
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"

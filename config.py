@@ -31,6 +31,13 @@ def _float_env(name: str, default: float) -> float:
         return default
 
 
+def _bool_env(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
 # --- OpenRouter ---
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -63,12 +70,18 @@ def get_free_models() -> list[str]:
 
 # --- Лимиты входных токенов и резервы контекста ---
 # ГЛАВНАЯ ПЕРЕМЕННАЯ ОГРАНИЧЕНИЯ ВХОДНЫХ ТОКЕНОВ (меняется только в backend):
-INPUT_TOKEN_LIMIT = _int_env("INPUT_TOKEN_LIMIT", 12000)
+INPUT_TOKEN_LIMIT = _int_env("INPUT_TOKEN_LIMIT", 32000)
 
 # Запасы, вычитаемые из контекстного окна модели:
-MAX_OUTPUT_TOKENS = _int_env("MAX_OUTPUT_TOKENS", 4000)         # запас под ответ модели (max_tokens)
+MAX_OUTPUT_TOKENS = _int_env("MAX_OUTPUT_TOKENS", 8000)         # запас под ответ модели (max_tokens; 8000 защищает от обрезки JSON)
 PROMPT_RESERVE_TOKENS = _int_env("PROMPT_RESERVE_TOKENS", 1500) # запас под системный промпт и шаблон
 SAFETY_MARGIN_TOKENS = _int_env("SAFETY_MARGIN_TOKENS", 1500)   # системный запас (теги чата, погрешности)
+
+TEMPERATURE = _float_env("TEMPERATURE", 0.3)                    # ниже температура — стабильнее структура JSON
+
+# Дополнительные параметры OpenRouter (при HTTP 400/422 автоматически повторяем без них):
+USE_JSON_OBJECT_FORMAT = _bool_env("USE_JSON_OBJECT_FORMAT", True)   # response_format={"type": "json_object"}
+DISABLE_MODEL_REASONING = _bool_env("DISABLE_MODEL_REASONING", True) # reasoning={"enabled": False} — чтобы не тратить лимит на «размышления»
 
 # Поправочный коэффициент к tiktoken (у бесплатных моделей свой токенизатор, особенно на кириллице):
 TOKEN_SAFETY_FACTOR = _float_env("TOKEN_SAFETY_FACTOR", 1.15)

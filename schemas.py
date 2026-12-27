@@ -1,12 +1,12 @@
 """Pydantic-схемы вопросов и теста."""
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class Question(BaseModel):
-    question: str = Field(min_length=5)
-    options: list[str] = Field(min_length=4, max_length=4)
-    correct_index: int = Field(ge=0, le=3)
+    question: str = Field(min_length=3)
+    options: list[str] = Field(min_length=3, max_length=4)
+    correct_index: int = Field(ge=0)
     explanation: str = Field(min_length=5)
 
     @field_validator("question", "explanation", mode="before")
@@ -36,6 +36,12 @@ class Question(BaseModel):
         if len(set(lowered)) != len(lowered):
             raise ValueError("Варианты ответа не должны повторяться")
         return cleaned
+
+    @model_validator(mode="after")
+    def check_index_in_range(self):
+        if self.correct_index >= len(self.options):
+            raise ValueError("correct_index выходит за пределы массива options")
+        return self
 
 
 class Quiz(BaseModel):
