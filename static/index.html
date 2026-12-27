@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-конструктор тестов</title>
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 16px 56px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    textarea, input[type="number"] {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px;
+      resize: vertical;
+      min-height: 240px;
+      line-height: 1.55;
+    }
+
+    .pdf-drop {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: center;
+      background: #fafbff;
+      margin-bottom: 18px;
+    }
+
+    .pdf-drop input[type="file"] {
+      font-size: 14px;
+      max-width: 100%;
+    }
+
+    .pdf-drop-hint {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .page-range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-group input[type="number"] {
+      width: 130px;
+      padding: 9px 12px;
+    }
+
+    .range-sep {
+      color: var(--muted);
+      padding-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .pdf-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    /* Индикатор заполнения лимита */
+    .usage-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 20px;
+      background: #fafbfc;
+    }
+
+    .usage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .usage-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .usage-percent {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .usage-bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .usage-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #94a3b8;
+      transition: width 0.35s ease, background-color 0.25s ease;
+    }
+
+    .usage-hint {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .usage-box.ok { background: var(--green-bg); border-color: #bbf7d0; }
+    .usage-box.ok .usage-bar-fill { background: var(--green); }
+    .usage-box.ok .usage-percent { color: var(--green); }
+
+    .usage-box.warn { background: var(--amber-bg); border-color: #fde68a; }
+    .usage-box.warn .usage-bar-fill { background: var(--amber); }
+    .usage-box.warn .usage-percent { color: var(--amber); }
+
+    .usage-box.over, .usage-box.error { background: var(--red-bg); border-color: #fecaca; }
+    .usage-box.over .usage-bar-fill, .usage-box.error .usage-bar-fill { background: var(--red); }
+    .usage-box.over .usage-percent, .usage-box.error .usage-percent { color: var(--red); }
+
+    .usage-box.checking .usage-bar-fill {
+      background: var(--primary);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 15px;
+      margin-top: 20px;
+    }
+
+    .alert {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--red-bg);
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 14px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Экран теста */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .quiz-header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .counter-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .question-card {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-card:last-of-type {
+      border-bottom: none;
+    }
+
+    .question-number {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      font-size: 14px;
+    }
+
+    .option:hover {
+      border-color: #c7d2fe;
+      background: #fafaff;
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option input[type="radio"] {
+      accent-color: var(--primary);
+      margin: 0;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .option-letter {
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 20px;
+    }
+
+    .option.selected .option-letter {
+      color: var(--primary);
+    }
+
+    .quiz-submit-hint {
+      margin: 18px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Экран результата */
+    .score-card {
+      text-align: center;
+      padding: 24px 20px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      margin-bottom: 22px;
+    }
+
+    .score-percent {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .score-summary {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .score-grade {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .review-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .review-toolbar h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .filter-btns {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .review-card {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--green);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .review-card.is-correct { border-left-color: var(--green); }
+    .review-card.is-wrong { border-left-color: var(--red); }
+
+    .review-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .review-q-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-badge.ok { background: #dcfce7; color: #15803d; }
+    .status-badge.bad { background: #fee2e2; color: #b91c1c; }
+
+    .review-option {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      border: 1px solid transparent;
+      margin-bottom: 6px;
+    }
+
+    .review-option.opt-correct {
+      background: var(--green-bg);
+      border-color: #bbf7d0;
+      color: #14532d;
+    }
+
+    .review-option.opt-wrong {
+      background: var(--red-bg);
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tag.tag-green { background: #dcfce7; color: #15803d; }
+    .tag.tag-red { background: #fee2e2; color: #b91c1c; }
+
+    .explanation {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .explanation p {
+      margin: 0;
+    }
+
+    .empty-filter-note {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      font-size: 14px;
+    }
+
+    /* Оверлей ожидания генерации */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .loading-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #e0e7ff;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .loading-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .page-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 20px 16px; }
+      .page-header h1 { font-size: 23px; }
+      .field-group input[type="number"] { width: 110px; }
+      .tag { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>AI-конструктор тестов</h1>
+      <p>Загрузите PDF или вставьте текст — получите интерактивный тест с разбором и пояснениями</p>
+    </header>
+
+    <main class="card">
+      <!-- ЭКРАН 1: Загрузка материала -->
+      <section id="screen-input" class="screen">
+        <div class="tabs" role="tablist">
+          <button type="button" id="tab-text" class="tab-btn active" role="tab" aria-selected="true">Вставить текст</button>
+          <button type="button" id="tab-pdf" class="tab-btn" role="tab" aria-selected="false">Загрузить PDF</button>
+        </div>
+
+        <div id="panel-text">
+          <textarea id="text-input" placeholder="Вставьте сюда текст лекции, статьи или параграфа, по которому нужно составить тест…"></textarea>
+        </div>
+
+        <div id="panel-pdf" hidden>
+          <div class="pdf-drop">
+            <input type="file" id="pdf-input" accept="application/pdf,.pdf">
+            <div class="pdf-drop-hint">Небольшой PDF-файл. Обработка выполняется на сервере средствами Python.</div>
+          </div>
+          <div class="page-range">
+            <div class="field-group">
+              <label for="page-start">С страницы</label>
+              <input type="number" id="page-start" min="1" step="1" placeholder="С начала">
+            </div>
+            <span class="range-sep">—</span>
+            <div class="field-group">
+              <label for="page-end">По страницу</label>
+              <input type="number" id="page-end" min="1" step="1" placeholder="До конца">
+            </div>
+          </div>
+          <p class="pdf-meta" id="pdf-meta">Диапазон необязателен: пустые поля означают «с первой» и «до последней» страницы (включительно).</p>
+        </div>
+
+        <!-- Процентное соотношение объёма без чисел токенов -->
+        <div class="usage-box idle" id="usage-box" aria-live="polite">
+          <div class="usage-top">
+            <span class="usage-title">Заполнение доступного лимита</span>
+            <span class="usage-percent" id="usage-percent">~0%</span>
+          </div>
+          <div class="usage-bar-track">
+            <div class="usage-bar-fill" id="usage-bar"></div>
+          </div>
+          <p class="usage-hint" id="usage-hint">Вставьте текст или загрузите PDF, чтобы увидеть, какую долю доступного объёма он занимает.</p>
+        </div>
+
+        <div class="alert" id="input-error" role="alert" hidden></div>
+
+        <button type="button" id="btn-generate" class="btn btn-primary btn-block" disabled>Создать тест</button>
+      </section>
+
+      <!-- ЭКРАН 2: Прохождение теста -->
+      <section id="screen-quiz" class="screen" hidden>
+        <div class="quiz-header">
+          <h2 id="quiz-title"></h2>
+          <span class="counter-pill" id="quiz-counter">Отвечено 0 из 0</span>
+        </div>
+        <div id="quiz-questions"></div>
+        <p class="quiz-submit-hint" id="quiz-submit-hint">Ответьте на все вопросы, чтобы увидеть результат.</p>
+        <div class="actions-row">
+          <button type="button" id="btn-submit-quiz" class="btn btn-primary" disabled>Завершить и показать результат</button>
+          <button type="button" id="btn-quiz-to-input" class="btn btn-secondary">Изменить материал</button>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 3: Результат и пояснения -->
+      <section id="screen-result" class="screen" hidden>
+        <div class="score-card">
+          <div class="score-percent" id="score-percent">0%</div>
+          <div class="score-summary" id="score-summary"></div>
+          <div class="score-grade" id="score-grade"></div>
+        </div>
+
+        <div class="review-toolbar">
+          <h3>Разбор ответов и пояснения</h3>
+          <div class="filter-btns">
+            <button type="button" id="filter-all" class="filter-btn active">Все вопросы</button>
+            <button type="button" id="filter-wrong" class="filter-btn">Только ошибки</button>
+          </div>
+        </div>
+
+        <div id="review-list"></div>
+        <div class="empty-filter-note" id="empty-filter-note" hidden>Ошибок нет — все ответы правильные!</div>
+
+        <div class="alert" id="result-error" role="alert" hidden></div>
+
+        <div class="actions-row">
+          <button type="button" id="btn-retry-same" class="btn btn-primary">Пройти ещё раз</button>
+          <button type="button" id="btn-regenerate" class="btn btn-secondary">Новый тест по этому материалу</button>
+          <button type="button" id="btn-edit-material" class="btn btn-secondary">Изменить материал</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      PDF обрабатывается библиотеками Python без ИИ. Вопросы и пояснения создаются бесплатными моделями OpenRouter.
+    </footer>
+  </div>
+
+  <!-- Оверлей на время генерации -->
+  <div class="loading-overlay" id="loading-overlay" hidden aria-live="assertive">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <h3>Создаём тест…</h3>
+      <p>Бесплатные модели ИИ могут отвечать дольше обычного — генерация иногда занимает до 1–2 минут. Пожалуйста, не закрывайте страницу.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const LETTERS = ['А', 'Б', 'В', 'Г'];
+
+      const state = {
+        mode: 'text',             // 'text' | 'pdf'
+        estimateStatus: 'idle',   // 'idle' | 'checking' | 'ok' | 'warn' | 'over' | 'error'
+        isEstimating: false,
+        isGenerating: false,
+        quiz: null,
+        userAnswers: [],
+        reviewFilter: 'all',
+      };
+
+      let estimateTimer = null;
+      let estimateSeq = 0;
+      let estimateAbort = null;
+
+      // Элементы экрана 1
+      const tabText = $('tab-text');
+      const tabPdf = $('tab-pdf');
+      const panelText = $('panel-text');
+      const panelPdf = $('panel-pdf');
+      const textInput = $('text-input');
+      const pdfInput = $('pdf-input');
+      const pageStartInput = $('page-start');
+      const pageEndInput = $('page-end');
+      const pdfMeta = $('pdf-meta');
+      const usageBox = $('usage-box');
+      const usagePercent = $('usage-percent');
+      const usageBar = $('usage-bar');
+      const usageHint = $('usage-hint');
+      const inputError = $('input-error');
+      const btnGenerate = $('btn-generate');
+
+      // Элементы экрана 2
+      const quizTitle = $('quiz-title');
+      const quizCounter = $('quiz-counter');
+      const quizQuestions = $('quiz-questions');
+      const quizSubmitHint = $('quiz-submit-hint');
+      const btnSubmitQuiz = $('btn-submit-quiz');
+      const btnQuizToInput = $('btn-quiz-to-input');
+
+      // Элементы экрана 3
+      const scorePercent = $('score-percent');
+      const scoreSummary = $('score-summary');
+      const scoreGrade = $('score-grade');
+      const reviewList = $('review-list');
+      const emptyFilterNote = $('empty-filter-note');
+      const resultError = $('result-error');
+      const filterAll = $('filter-all');
+      const filterWrong = $('filter-wrong');
+      const btnRetrySame = $('btn-retry-same');
+      const btnRegenerate = $('btn-regenerate');
+      const btnEditMaterial = $('btn-edit-material');
+      const loadingOverlay = $('loading-overlay');
+
+      const DEFAULT_PDF_META = 'Диапазон необязателен: пустые поля означают «с первой» и «до последней» страницы (включительно).';
+
+      function showScreen(name) {
+        $('screen-input').hidden = name !== 'input';
+        $('screen-quiz').hidden = name !== 'quiz';
+        $('screen-result').hidden = name !== 'result';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function showAlert(el, message) {
+        el.textContent = message;
+        el.hidden = false;
+      }
+
+      function hideAlert(el) {
+        el.textContent = '';
+        el.hidden = true;
+      }
+
+      function switchMode(mode) {
+        if (state.mode === mode) return;
+        state.mode = mode;
+        const isText = mode === 'text';
+        tabText.classList.toggle('active', isText);
+        tabPdf.classList.toggle('active', !isText);
+        tabText.setAttribute('aria-selected', String(isText));
+        tabPdf.setAttribute('aria-selected', String(!isText));
+        panelText.hidden = !isText;
+        panelPdf.hidden = isText;
+        hideAlert(inputError);
+        scheduleEstimate(0);
+      }
+
+      tabText.addEventListener('click', () => switchMode('text'));
+      tabPdf.addEventListener('click', () => switchMode('pdf'));
+
+      function hasMaterial() {
+        if (state.mode === 'text') {
+          return textInput.value.trim().length > 0;
+        }
+        return Boolean(pdfInput.files && pdfInput.files.length > 0);
+      }
+
+      function buildMaterialFormData() {
+        const fd = new FormData();
+        if (state.mode === 'pdf') {
+          const file = pdfInput.files[0];
+          if (file) {
+            fd.append('file', file);
+          }
+          const ps = pageStartInput.value.trim();
+          const pe = pageEndInput.value.trim();
+          if (ps !== '') fd.append('page_start', ps);
+          if (pe !== '') fd.append('page_end', pe);
+        } else {
+          fd.append('text', textInput.value);
+        }
+        return fd;
+      }
+
+      function updateGenerateButton() {
+        const canGenerate =
+          hasMaterial() &&
+          !state.isEstimating &&
+          !state.isGenerating &&
+          (state.estimateStatus === 'ok' || state.estimateStatus === 'warn');
+        btnGenerate.disabled = !canGenerate;
+      }
+
+      function renderUsage(percent, status, hint) {
+        usageBox.classList.remove('idle', 'checking', 'ok', 'warn', 'over', 'error');
+        usageBox.classList.add(status);
+        const safePercent = Number.isFinite(percent) ? Math.max(0, Math.round(percent)) : 0;
+        usagePercent.textContent = '~' + safePercent + '%';
+        usageBar.style.width = Math.min(100, safePercent) + '%';
+
+        const defaultHints = {
+          idle: 'Вставьте текст или загрузите PDF, чтобы увидеть, какую долю доступного объёма он занимает.',
+          checking: 'Пересчитываем заполнение доступного лимита…',
+          ok: 'Материал помещается в доступный лимит — можно создавать тест.',
+          warn: 'Материал занимает почти весь доступный объём, но тест по нему ещё можно создать.',
+          over: 'Превышен допустимый объём! Сократите текст или уменьшите диапазон страниц PDF.',
+          error: 'Не удалось проверить материал. Исправьте ошибку ниже.',
+        };
+        usageHint.textContent = hint || defaultHints[status] || '';
+        state.estimateStatus = status;
+      }
+
+      function scheduleEstimate(delayMs) {
+        if (estimateTimer) clearTimeout(estimateTimer);
+        estimateSeq += 1; // инвалидируем ответы предыдущих запросов
+        if (estimateAbort) estimateAbort.abort();
+
+        hideAlert(inputError);
+        if (state.mode === 'pdf') {
+          pdfMeta.textContent = DEFAULT_PDF_META;
+        }
+
+        if (!hasMaterial()) {
+          renderUsage(0, 'idle');
+          updateGenerateButton();
+          return;
+        }
+
+        renderUsage(0, 'checking');
+        updateGenerateButton();
+        estimateTimer = setTimeout(runEstimate, delayMs);
+      }
+
+      async function runEstimate() {
+        const mySeq = ++estimateSeq;
+        estimateAbort = new AbortController();
+        state.isEstimating = true;
+        updateGenerateButton();
+
+        try {
+          const resp = await fetch('/api/estimate', {
+            method: 'POST',
+            body: buildMaterialFormData(),
+            signal: estimateAbort.signal,
+          });
+          const data = await resp.json().catch(() => null);
+
+          if (mySeq !== estimateSeq) return;
+
+          if (!resp.ok) {
+            const msg = data && typeof data.detail === 'string'
+              ? data.detail
+              : 'Не удалось проверить материал (ошибка ' + resp.status + ').';
+            renderUsage(0, 'error', 'Проверьте параметры загрузки и попробуйте снова.');
+            showAlert(inputError, msg);
+            return;
+          }
+
+          renderUsage(data.usage_percent, data.status);
+
+          if (state.mode === 'pdf' && typeof data.total_pages === 'number') {
+            pageStartInput.max = String(data.total_pages);
+            pageEndInput.max = String(data.total_pages);
+            pdfMeta.textContent =
+              'Всего страниц в PDF: ' + data.total_pages +
+              '. Используются страницы ' + data.page_start + '–' + data.page_end +
+              '. Диапазон можно изменить в полях выше.';
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          if (mySeq !== estimateSeq) return;
+          renderUsage(0, 'error', 'Нет связи с сервером. Проверьте, что сервер запущен.');
+          showAlert(inputError, 'Не удалось связаться с сервером при проверке объёма. Попробуйте ещё раз.');
+        } finally {
+          if (mySeq === estimateSeq) {
+            state.isEstimating = false;
+            updateGenerateButton();
+          }
+        }
+      }
+
+      textInput.addEventListener('input', () => scheduleEstimate(500));
+      pdfInput.addEventListener('change', () => scheduleEstimate(0));
+      pageStartInput.addEventListener('input', () => scheduleEstimate(500));
+      pageEndInput.addEventListener('input', () => scheduleEstimate(500));
+
+      async function startGeneration() {
+        if (state.isGenerating) return;
+
+        if (!hasMaterial()) {
+          showScreen('input');
+          showAlert(inputError, 'Введите текст или выберите PDF-файл для генерации теста.');
+          return;
+        }
+
+        state.isGenerating = true;
+        hideAlert(inputError);
+        hideAlert(resultError);
+        loadingOverlay.hidden = false;
+        updateGenerateButton();
+
+        // Источник ошибки зависит от того, откуда запустили генерацию
+        const fromResult = !$('screen-result').hidden;
+
+        try {
+          const resp = await fetch('/api/generate', {
+            method: 'POST',
+            body: buildMaterialFormData(),
+          });
+          const data = await resp.json().catch(() => null);
+
+          if (!resp.ok) {
+            const msg = data && typeof data.detail === 'string'
+              ? data.detail
+              : 'Не удалось создать тест (ошибка сервера ' + resp.status + '). Попробуйте ещё раз.';
+            throw new Error(msg);
+          }
+
+          if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
+            throw new Error('Сервер вернул пустой тест. Попробуйте сгенерировать заново.');
+          }
+
+          state.quiz = data;
+          state.userAnswers = new Array(data.questions.length).fill(null);
+          state.reviewFilter = 'all';
+          renderQuiz();
+          showScreen('quiz');
+        } catch (err) {
+          const msg = err && err.message
+            ? err.message
+            : 'Ошибка соединения с сервером. Проверьте, что сервер работает, и повторите попытку.';
+          if (fromResult) {
+            showScreen('result');
+            showAlert(resultError, msg);
+          } else {
+            showScreen('input');
+            showAlert(inputError, msg);
+          }
+        } finally {
+          state.isGenerating = false;
+          loadingOverlay.hidden = true;
+          updateGenerateButton();
+        }
+      }
+
+      btnGenerate.addEventListener('click', startGeneration);
+      btnRegenerate.addEventListener('click', startGeneration);
+
+      function updateQuizProgress() {
+        const total = state.quiz ? state.quiz.questions.length : 0;
+        const answered = state.userAnswers.filter((a) => a !== null).length;
+        quizCounter.textContent = 'Отвечено ' + answered + ' из ' + total;
+        const allAnswered = total > 0 && answered === total;
+        btnSubmitQuiz.disabled = !allAnswered;
+        quizSubmitHint.textContent = allAnswered
+          ? 'Все вопросы отвечены — можно завершать тест.'
+          : 'Ответьте на все вопросы, чтобы увидеть результат (осталось: ' + (total - answered) + ').';
+      }
+
+      function renderQuiz() {
+        const quiz = state.quiz;
+        quizTitle.textContent = quiz.title || 'Тест по материалу';
+        quizQuestions.textContent = '';
+
+        quiz.questions.forEach((q, qIndex) => {
+          const card = document.createElement('div');
+          card.className = 'question-card';
+
+          const num = document.createElement('div');
+          num.className = 'question-number';
+          num.textContent = 'Вопрос ' + (qIndex + 1);
+          card.appendChild(num);
+
+          const title = document.createElement('h3');
+          title.className = 'question-text';
+          title.textContent = q.question;
+          card.appendChild(title);
+
+          const optionsWrap = document.createElement('div');
+          optionsWrap.className = 'options-list';
+
+          const labels = [];
+          q.options.forEach((opt, optIndex) => {
+            const label = document.createElement('label');
+            label.className = 'option';
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'question-' + qIndex;
+            radio.value = String(optIndex);
+
+            const letter = document.createElement('span');
+            letter.className = 'option-letter';
+            letter.textContent = LETTERS[optIndex] || String(optIndex + 1);
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = opt;
+
+            radio.addEventListener('change', () => {
+              state.userAnswers[qIndex] = optIndex;
+              labels.forEach((l, idx) => {
+                l.classList.toggle('selected', idx === optIndex);
+              });
+              updateQuizProgress();
+            });
+
+            label.appendChild(radio);
+            label.appendChild(letter);
+            label.appendChild(textSpan);
+            optionsWrap.appendChild(label);
+            labels.push(label);
+          });
+
+          card.appendChild(optionsWrap);
+          quizQuestions.appendChild(card);
+        });
+
+        updateQuizProgress();
+      }
+
+      function resetAnswersForRetry() {
+        state.userAnswers = new Array(state.quiz.questions.length).fill(null);
+        quizQuestions.querySelectorAll('input[type="radio"]').forEach((r) => {
+          r.checked = false;
+        });
+        quizQuestions.querySelectorAll('.option').forEach((l) => {
+          l.classList.remove('selected');
+        });
+        updateQuizProgress();
+        showScreen('quiz');
+      }
+
+      function renderResult() {
+        const questions = state.quiz.questions;
+        const total = questions.length;
+        let correctCount = 0;
+        questions.forEach((q, i) => {
+          if (state.userAnswers[i] === q.correct_index) correctCount += 1;
+        });
+
+        const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        scorePercent.textContent = pct + '%';
+        scoreSummary.textContent = 'Правильных ответов: ' + correctCount + ' из ' + total;
+
+        if (pct >= 90) {
+          scoreGrade.textContent = 'Отлично! Вы прекрасно усвоили материал.';
+        } else if (pct >= 70) {
+          scoreGrade.textContent = 'Хороший результат! Небольшой повтор поможет закрепить тему.';
+        } else if (pct >= 50) {
+          scoreGrade.textContent = 'Неплохо, но стоит повторить материал и разбор ошибок ниже.';
+        } else {
+          scoreGrade.textContent = 'Рекомендуем ещё раз внимательно изучить материал и попробовать снова.';
+        }
+
+        reviewList.textContent = '';
+        state.reviewFilter = 'all';
+        filterAll.classList.add('active');
+        filterWrong.classList.remove('active');
+        hideAlert(resultError);
+
+        questions.forEach((q, qIndex) => {
+          const userIdx = state.userAnswers[qIndex];
+          const isCorrect = userIdx === q.correct_index;
+
+          const card = document.createElement('div');
+          card.className = 'review-card ' + (isCorrect ? 'is-correct' : 'is-wrong');
+          card.dataset.correct = isCorrect ? '1' : '0';
+
+          const top = document.createElement('div');
+          top.className = 'review-card-top';
+          const qNum = document.createElement('span');
+          qNum.className = 'review-q-num';
+          qNum.textContent = 'Вопрос ' + (qIndex + 1);
+          const badge = document.createElement('span');
+          badge.className = 'status-badge ' + (isCorrect ? 'ok' : 'bad');
+          badge.textContent = isCorrect ? 'Верно' : 'Неверно';
+          top.appendChild(qNum);
+          top.appendChild(badge);
+          card.appendChild(top);
+
+          const qTitle = document.createElement('h3');
+          qTitle.className = 'question-text';
+          qTitle.textContent = q.question;
+          card.appendChild(qTitle);
+
+          const optsWrap = document.createElement('div');
+          optsWrap.style.marginTop = '10px';
+          q.options.forEach((opt, optIdx) => {
+            const row = document.createElement('div');
+            row.className = 'review-option';
+            if (optIdx === q.correct_index) {
+              row.classList.add('opt-correct');
+            } else if (optIdx === userIdx) {
+              row.classList.add('opt-wrong');
+            }
+
+            const optText = document.createElement('span');
+            optText.textContent = (LETTERS[optIdx] || '') + ') ' + opt;
+            row.appendChild(optText);
+
+            if (optIdx === q.correct_index || optIdx === userIdx) {
+              const tag = document.createElement('span');
+              if (optIdx === q.correct_index && optIdx === userIdx) {
+                tag.className = 'tag tag-green';
+                tag.textContent = 'Правильный ответ · Ваш выбор';
+              } else if (optIdx === q.correct_index) {
+                tag.className = 'tag tag-green';
+                tag.textContent = 'Правильный ответ';
+              } else {
+                tag.className = 'tag tag-red';
+                tag.textContent = 'Ваш ответ';
+              }
+              row.appendChild(tag);
+            }
+
+            optsWrap.appendChild(row);
+          });
+          card.appendChild(optsWrap);
+
+          if (userIdx === null) {
+            const noAnswer = document.createElement('p');
+            noAnswer.style.cssText = 'margin:8px 0 0;font-size:13px;color:#64748b;';
+            noAnswer.textContent = 'Вы не ответили на этот вопрос.';
+            card.appendChild(noAnswer);
+          }
+
+          const expl = document.createElement('div');
+          expl.className = 'explanation';
+          const explTitle = document.createElement('div');
+          explTitle.className = 'explanation-title';
+          explTitle.textContent = 'Пояснение';
+          const explText = document.createElement('p');
+          explText.textContent = q.explanation;
+          expl.appendChild(explTitle);
+          expl.appendChild(explText);
+          card.appendChild(expl);
+
+          reviewList.appendChild(card);
+        });
+
+        applyReviewFilter();
+      }
+
+      function applyReviewFilter() {
+        const cards = reviewList.querySelectorAll('.review-card');
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const hide = state.reviewFilter === 'wrong' && card.dataset.correct === '1';
+          card.hidden = hide;
+          if (!hide) visibleCount += 1;
+        });
+        emptyFilterNote.hidden = visibleCount !== 0;
+        filterAll.classList.toggle('active', state.reviewFilter === 'all');
+        filterWrong.classList.toggle('active', state.reviewFilter === 'wrong');
+      }
+
+      filterAll.addEventListener('click', () => {
+        state.reviewFilter = 'all';
+        applyReviewFilter();
+      });
+
+      filterWrong.addEventListener('click', () => {
+        state.reviewFilter = 'wrong';
+        applyReviewFilter();
+      });
+
+      btnSubmitQuiz.addEventListener('click', () => {
+        renderResult();
+        showScreen('result');
+      });
+
+      btnRetrySame.addEventListener('click', resetAnswersForRetry);
+      btnQuizToInput.addEventListener('click', () => showScreen('input'));
+      btnEditMaterial.addEventListener('click', () => showScreen('input'));
+
+      renderUsage(0, 'idle');
+      updateGenerateButton();
+    })();
+  </script>
+</body>
+</html>
