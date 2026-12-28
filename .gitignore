@@ -16,3 +16,8 @@ __pycache__/
 .vscode/
 .idea/
 Thumbs.db
+
+# Documentation
+PLAN.md
+Documentation.md
+description.md
